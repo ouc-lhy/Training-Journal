@@ -1,0 +1,88 @@
+<view class="page body-page">
+  <text class="eyebrow">身体记录</text>
+  <view class="page-title">今天的状态，<text class="accent">也值得记下。</text></view>
+  <view class="page-subtitle">{{todayLabel}} · 不训练也可以记录。每天最多一份，至少填一项。</view>
+
+  <view class="card mt-32">
+    <view class="row-between">
+      <text class="section-title">{{hasTodayRecord ? '今天的身体记录' : '记录今天'}}</text>
+      <text class="tag tag-green">每日一份</text>
+    </view>
+    <view class="body-field" wx:for="{{fields}}" wx:key="key">
+      <view class="row-between">
+        <text class="field-label body-field-label">{{item.label}}<text class="body-custom-mark" wx:if="{{item.custom}}">自定义</text></text>
+        <text class="body-unit">{{item.unit}}</text>
+      </view>
+      <input
+        class="input"
+        type="digit"
+        value="{{item.value}}"
+        placeholder="{{item.key === 'weight' ? '例如 65.5' : '例如 80'}}"
+        data-index="{{index}}"
+        bindinput="onFieldInput"
+      />
+    </view>
+
+    <view class="btn-row mt-32">
+      <button class="btn btn-primary" bindtap="saveTodayRecord">{{hasTodayRecord ? '更新今日记录' : '保存今日记录'}}</button>
+      <button class="btn btn-danger btn-sm" wx:if="{{hasTodayRecord}}" bindtap="deleteTodayRecord">删除</button>
+    </view>
+    <view class="field-help mt-16">体重最多 2 位小数，围度最多 1 位小数。记录仅当天可改，次日只读。</view>
+  </view>
+
+  <view class="section">
+    <view class="section-head">
+      <text class="section-title">自定义围度</text>
+      <button class="btn btn-ghost btn-xs" bindtap="openAddMetric">＋ 新增围度</button>
+    </view>
+    <view class="card">
+      <view wx:if="{{customMetrics.length}}">
+        <view class="list-item row-between" wx:for="{{customMetrics}}" wx:key="id">
+          <view>
+            <text class="strong">{{item.name}}</text>
+            <text class="small muted"> · cm</text>
+          </view>
+          <button class="btn btn-ghost btn-xs" data-id="{{item.id}}" bindtap="openRenameMetric">改名</button>
+        </view>
+      </view>
+      <view class="empty-state" wx:else>还没有自定义围度。可以记录颈围、前臂围，或其他你在意的变化。</view>
+      <view class="small muted mt-16">自定义围度最多 10 项。改名后，过去和以后的整条趋势都使用新名称；不做物理删除。</view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-head">
+      <text class="section-title">历史记录</text>
+      <text class="section-caption">只读</text>
+    </view>
+    <view class="card" wx:if="{{history.length}}">
+      <view class="list-item" wx:for="{{history}}" wx:key="id">
+        <view class="row-between">
+          <text class="strong">{{item.dateLabel}}</text>
+          <text class="tiny muted">{{item.date}}</text>
+        </view>
+        <view class="small muted mt-8">{{item.summary}}</view>
+      </view>
+    </view>
+    <view class="card empty-state" wx:else>
+      <view class="empty-mark">○</view>
+      <view>还没有身体记录。</view>
+      <view>第一次记录，不用等计划开始。</view>
+    </view>
+  </view>
+
+  <view class="sheet-mask" wx:if="{{metricEditor.open}}" bindtap="closeMetricEditor"></view>
+  <view class="sheet" wx:if="{{metricEditor.open}}">
+    <view class="sheet-head">
+      <text class="sheet-title">{{metricEditor.mode === 'add' ? '新增自定义围度' : '围度改名'}}</text>
+      <view class="sheet-close" bindtap="closeMetricEditor">×</view>
+    </view>
+    <view class="field-label">围度名称</view>
+    <input class="input" value="{{metricEditor.name}}" maxlength="20" placeholder="例如：颈围" bindinput="onMetricNameInput" focus="{{metricEditor.open}}" />
+    <view class="field-help">名称不能为空，不能与已有项目重名，最多 20 个字符。改名后整条历史序列都显示新名称。</view>
+    <view class="sheet-actions">
+      <button class="btn btn-ghost" bindtap="closeMetricEditor">取消</button>
+      <button class="btn btn-primary" bindtap="saveMetric">保存</button>
+    </view>
+  </view>
+</view>

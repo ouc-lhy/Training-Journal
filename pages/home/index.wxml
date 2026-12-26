@@ -1,0 +1,158 @@
+<view class="page home-page">
+  <view class="row-between home-topline">
+    <text class="eyebrow">训练手记</text>
+    <text class="tiny muted">{{todayLabel}}</text>
+  </view>
+
+  <!-- 无计划 -->
+  <block wx:if="{{stateKind === 'empty'}}">
+    <view class="hero home-hero mt-24">
+      <view class="hero-kicker">从一张计划开始</view>
+      <view class="hero-strong">{{heroTitle}}</view>
+      <view class="hero-sub">{{heroSub}}</view>
+      <button class="btn btn-light home-hero-btn" bindtap="goPlan">创建我的训练计划</button>
+    </view>
+
+    <view class="section">
+      <view class="section-head"><text class="section-title">这里能做什么</text></view>
+      <view class="home-feature card">
+        <text class="home-feature-mark">01</text>
+        <view class="grow">
+          <view class="strong">三种排期，按自己的节奏</view>
+          <view class="small muted mt-8">自然周循环、自选天数带休息、只排训练日。每个计划选一种。</view>
+        </view>
+      </view>
+      <view class="home-feature card">
+        <text class="home-feature-mark">02</text>
+        <view class="grow">
+          <view class="strong">动作、组数、图片，都留下来</view>
+          <view class="small muted mt-8">每次训练至少记录一个实际动作及所属部位，可附文字与最多 9 张图片。</view>
+        </view>
+      </view>
+      <view class="home-feature card">
+        <text class="home-feature-mark">03</text>
+        <view class="grow">
+          <view class="strong">只看真正有用的统计</view>
+          <view class="small muted mt-8">训练次数、已处理训练完成率、连续完成数、力量/自重与有氧时长，还有身体趋势。</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="home-footnote mt-32">所有数据只保存在当前设备，不上传服务器。</view>
+  </block>
+
+  <!-- 已结束、尚未新建 -->
+  <block wx:elif="{{stateKind === 'ended'}}">
+    <view class="hero home-hero mt-24">
+      <view class="hero-kicker">计划已结束</view>
+      <view class="hero-strong">{{heroTitle}}</view>
+      <view class="hero-sub">{{heroSub}}</view>
+      <view class="home-ended-line" wx:if="{{endedPlan}}">{{endedPlan.modeLabel}} · {{endedPlan.startLabel}} → {{endedPlan.endedLabel}}</view>
+      <button class="btn btn-light home-hero-btn" bindtap="goPlan">开始新计划</button>
+    </view>
+    <view class="home-quick mt-24">
+      <view class="home-quick-card card" bindtap="goStats">
+        <text class="eyebrow">记录没有消失</text>
+        <view class="strong mt-8">去统计里看看</view>
+        <view class="small muted mt-8">“全部”仍包含已结束计划的训练记录。</view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 进行中 -->
+  <block wx:else>
+    <view class="row-between mt-24">
+      <text class="eyebrow">今日安排</text>
+      <text class="badge badge-green">{{planModeShort}}</text>
+    </view>
+
+    <view class="hero home-hero mt-16">
+      <view class="row-between">
+        <text class="hero-plan-mode">{{planModeLabel}}</text>
+        <text class="hero-plan-date">开始于 {{planStartLabel}}</text>
+      </view>
+      <view class="hero-strong home-hero-title">{{heroTitle}}</view>
+      <view class="hero-sub">{{heroSub}}</view>
+
+      <view class="hero-streak" wx:if="{{showStreak}}">
+        <text class="hero-streak-number">{{streak}}</text>
+        <view class="hero-streak-copy">
+          <view class="hero-streak-unit">连续完成的训练日</view>
+          <view class="hero-streak-hint">只数完成，不把休息算进去</view>
+        </view>
+      </view>
+
+      <button class="btn btn-light home-hero-btn" wx:if="{{infoKind === 'training'}}" bindtap="goWorkout">去记录今天的训练</button>
+      <button class="btn btn-light home-hero-btn" wx:if="{{infoKind === 'completed'}}" bindtap="goWorkout">查看 / 修改今日记录</button>
+      <button class="btn btn-light home-hero-btn" wx:if="{{infoKind === 'not_started'}}" bindtap="goPlan">查看计划安排</button>
+      <button class="home-skip" wx:if="{{canSkip}}" bindtap="handleSkip">今天不想练，跳过本次训练</button>
+    </view>
+
+    <view class="home-next-line" wx:if="{{nextText && infoKind !== 'training'}}">
+      <text class="small muted">{{nextText}}</text>
+    </view>
+
+    <!-- 待训练：计划内容 -->
+    <view class="section" wx:if="{{infoKind === 'training'}}">
+      <view class="section-head">
+        <text class="section-title">今天的计划</text>
+        <text class="section-caption">{{nodeTitle}}</text>
+      </view>
+      <view class="card">
+        <view class="list-item row-top" wx:for="{{plannedItems}}" wx:key="id">
+          <view class="home-plan-index">{{index + 1}}</view>
+          <view class="grow">
+            <view class="row-between">
+              <text class="strong">{{item.actionName}}</text>
+              <text class="tag">{{item.typeLabel}}</text>
+            </view>
+            <view class="small muted mt-8">{{item.categoryName}}<text wx:if="{{item.targetText}}"> · {{item.targetText}}</text><text wx:else> · 未设目标</text></view>
+          </view>
+        </view>
+        <view class="notice mt-24" wx:if="{{canSkip}}">当前是“完成才推进”的循环。待训练节点可以跨日保留，只有点跳过才记漏练。</view>
+        <view class="notice mt-24" wx:if="{{!canSkip}}">模式①按自然周推进。今天结束仍未完成，次日自动记漏练并清零连续完成数。</view>
+      </view>
+    </view>
+
+    <!-- 今日已完成 -->
+    <view class="section" wx:if="{{infoKind === 'completed' && workout}}">
+      <view class="section-head">
+        <text class="section-title">今天的记录</text>
+        <text class="tag tag-green">{{workout.actionCount}} 个动作 · {{workout.setCount}} 组</text>
+      </view>
+      <view class="card">
+        <view class="chip-row">
+          <text class="chip chip-green" wx:for="{{workout.exercises}}" wx:key="id">{{item.actionName}} · {{item.setCount}} 组<text wx:if="{{item.pr}}"> · 突破</text></text>
+        </view>
+        <view class="home-note mt-16" wx:if="{{workout.note}}">“{{workout.note}}”</view>
+        <view class="divider"></view>
+        <view class="small muted">当天内还可以修改动作、文字、图片和破纪录标记；过了今天只读。删除整次记录会让计划回到这个训练日。</view>
+      </view>
+    </view>
+
+    <!-- 计划速览 -->
+    <view class="card home-plan-snip mt-32" bindtap="goPlan">
+      <view class="row-between">
+        <view>
+          <view class="section-caption">当前计划</view>
+          <view class="strong mt-8">{{planModeLabel}}</view>
+        </view>
+        <text class="home-arrow">→</text>
+      </view>
+      <view class="small muted mt-16">开始于 {{planStartLabel}}<text wx:if="{{planHasPending}}"> · 下一周期已有新安排</text></view>
+    </view>
+
+    <view class="home-quick mt-24">
+      <view class="home-quick-card card" bindtap="goBody">
+        <text class="eyebrow">身体记录</text>
+        <view class="strong mt-8">今天的体重或围度</view>
+        <view class="small muted mt-8">不训练也可以记，每天一份。</view>
+      </view>
+      <view class="home-quick-card card" bindtap="goStats">
+        <text class="eyebrow">本周</text>
+        <view class="strong mt-8">看看训练统计</view>
+        <view class="small muted mt-8">日历、完成率、力量和有氧时长。</view>
+      </view>
+    </view>
+  </block>
+</view>

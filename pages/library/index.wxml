@@ -1,0 +1,104 @@
+<view class="page library-page">
+  <text class="eyebrow">训练库</text>
+  <view class="page-title">动作，<text class="accent">由你定义。</text></view>
+  <view class="page-subtitle">初始 8 个大类、每类 6 个预设动作。大类可以扩充、改名、停用和重新启用；自定义动作也可以。</view>
+
+  <button class="btn btn-primary library-add-btn" bindtap="openAddCategory">＋ 新建自定义大类</button>
+  <view class="notice mt-16">停用不会删除历史。停用的大类或动作会从新建计划、计划修改新增和打卡新增选择器中隐藏；已保存的计划内容仍会显示。</view>
+
+  <view class="library-cat card" wx:for="{{categories}}" wx:key="id">
+    <view class="library-cat-head">
+      <view class="grow">
+        <view class="row">
+          <text class="library-cat-name">{{item.name}}</text>
+          <text class="tag {{item.builtIn ? 'tag-gray' : 'tag-green'}} library-tag">{{item.builtIn ? '内置' : '自定义'}}</text>
+          <text class="tag {{item.enabled ? 'tag-green' : 'tag-red'}} library-tag">{{item.enabledLabel}}</text>
+        </view>
+        <view class="small muted mt-8">{{item.actionCount}} 个动作</view>
+      </view>
+    </view>
+
+    <view class="library-actions">
+      <view class="library-action row-between" wx:for="{{item.actions}}" wx:for-item="action" wx:key="id">
+        <view class="row grow">
+          <text class="library-action-name {{action.enabled ? '' : 'library-disabled-text'}}">{{action.name}}</text>
+          <text class="tag tag-gray library-action-type">{{action.typeLabel}}</text>
+          <text class="tag tag-orange library-action-type" wx:if="{{!action.enabled}}">已停用</text>
+        </view>
+        <view class="row library-action-btns" wx:if="{{!action.builtIn}}">
+          <button class="btn btn-ghost btn-xs" data-id="{{action.id}}" bindtap="openRenameAction">改名</button>
+          <button class="btn {{action.enabled ? 'btn-danger-outline' : 'btn-secondary'}} btn-xs" data-id="{{action.id}}" bindtap="toggleAction">{{action.enabled ? '停用' : '启用'}}</button>
+        </view>
+        <text class="tiny muted library-preset-note" wx:else>预设</text>
+      </view>
+    </view>
+
+    <view class="row library-cat-actions">
+      <button class="btn btn-ghost btn-sm" data-id="{{item.id}}" bindtap="openRenameCategory">改名</button>
+      <button class="btn {{item.enabled ? 'btn-danger-outline' : 'btn-secondary'}} btn-sm" data-id="{{item.id}}" bindtap="toggleCategory">{{item.enabled ? '停用大类' : '重新启用'}}</button>
+      <button class="btn btn-secondary btn-sm" wx:if="{{item.enabled}}" data-id="{{item.id}}" bindtap="openAddAction">＋ 添加动作</button>
+    </view>
+    <view class="notice notice-red mt-16" wx:if="{{!item.enabled}}">此大类已停用。它的动作不会出现在新建计划或打卡选择器中，历史记录仍按原快照显示。</view>
+  </view>
+
+  <!-- 新建自定义大类 -->
+  <view class="sheet-mask" wx:if="{{addCategory.open}}" bindtap="closeAddCategory"></view>
+  <view class="sheet" wx:if="{{addCategory.open}}">
+    <view class="sheet-head">
+      <text class="sheet-title">新建自定义大类</text>
+      <view class="sheet-close" bindtap="closeAddCategory">×</view>
+    </view>
+    <view class="field-label">大类名称</view>
+    <input class="input" value="{{addCategory.name}}" maxlength="20" placeholder="例如：拉伸、全身" bindinput="onNewCategoryNameInput" />
+    <view class="field-label mt-24">第一个动作名称</view>
+    <input class="input" value="{{addCategory.firstActionName}}" maxlength="20" placeholder="例如：颈肩拉伸" bindinput="onNewCategoryActionInput" />
+    <view class="field-label mt-24">动作类型</view>
+    <picker mode="selector" range="{{typeOptions}}" range-key="label" value="{{addCategory.typeIndex}}" bindchange="onNewCategoryTypeChange">
+      <view class="picker-value"><text>{{typeOptions[addCategory.typeIndex].label}}</text><text class="picker-arrow">选择 ›</text></view>
+    </picker>
+    <view class="field-help">新建自定义大类必须同时带至少 1 个动作；名称不能与内置、自定义或已停用大类重名（英文不区分大小写）。</view>
+    <view class="sheet-actions">
+      <button class="btn btn-ghost" bindtap="closeAddCategory">取消</button>
+      <button class="btn btn-primary" bindtap="saveNewCategory">创建</button>
+    </view>
+  </view>
+
+  <!-- 大类改名 -->
+  <view class="sheet-mask" wx:if="{{renameCategory.open}}" bindtap="closeRenameCategory"></view>
+  <view class="sheet" wx:if="{{renameCategory.open}}">
+    <view class="sheet-head">
+      <text class="sheet-title">大类改名</text>
+      <view class="sheet-close" bindtap="closeRenameCategory">×</view>
+    </view>
+    <view class="field-label">新名称</view>
+    <input class="input" value="{{renameCategory.name}}" maxlength="20" bindinput="onRenameCategoryInput" />
+    <view class="field-help">只影响以后显示的记录；历史训练记录、动作记录和计划节点保留完成时的旧名称。</view>
+    <view class="sheet-actions">
+      <button class="btn btn-ghost" bindtap="closeRenameCategory">取消</button>
+      <button class="btn btn-primary" bindtap="saveRenameCategory">保存</button>
+    </view>
+  </view>
+
+  <!-- 新增 / 改名自定义动作 -->
+  <view class="sheet-mask" wx:if="{{actionEditor.open}}" bindtap="closeActionEditor"></view>
+  <view class="sheet" wx:if="{{actionEditor.open}}">
+    <view class="sheet-head">
+      <text class="sheet-title">{{actionEditor.mode === 'add' ? '添加自定义动作' : '动作改名'}}</text>
+      <view class="sheet-close" bindtap="closeActionEditor">×</view>
+    </view>
+    <view class="field-label">动作名称</view>
+    <input class="input" value="{{actionEditor.name}}" maxlength="20" placeholder="例如：上斜俯卧撑" bindinput="onActionNameInput" />
+    <block wx:if="{{actionEditor.mode === 'add'}}">
+      <view class="field-label mt-24">动作类型</view>
+      <picker mode="selector" range="{{typeOptions}}" range-key="label" value="{{actionEditor.typeIndex}}" bindchange="onActionTypeChange">
+        <view class="picker-value"><text>{{typeOptions[actionEditor.typeIndex].label}}</text><text class="picker-arrow">选择 ›</text></view>
+      </picker>
+      <view class="field-help">类型可以自由选择，不受大类限制。同一个大类内动作名称不能重名。动作创建后类型不可更改。</view>
+    </block>
+    <view class="field-help" wx:else>只修改自定义动作名称，不改变所属大类和类型；历史记录仍显示旧名称。</view>
+    <view class="sheet-actions">
+      <button class="btn btn-ghost" bindtap="closeActionEditor">取消</button>
+      <button class="btn btn-primary" bindtap="saveAction">保存</button>
+    </view>
+  </view>
+</view>

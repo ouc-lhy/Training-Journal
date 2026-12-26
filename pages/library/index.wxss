@@ -1,0 +1,88 @@
+.library-page {
+  padding-bottom: 110rpx;
+}
+
+.library-add-btn {
+  margin-top: 28rpx;
+  width: 100% !important;
+}
+
+.library-cat {
+  margin-top: 24rpx;
+}
+
+.library-cat-head {
+  display: flex;
+  align-items: flex-start;
+}
+
+.library-cat-name {
+  font-size: 36rpx;
+  font-weight: 800;
+  color: #233a30;
+}
+
+.library-tag {
+  margin-left: 12rpx;
+}
+
+.library-actions {
+  margin-top: 22rpx;
+  padding-top: 6rpx;
+  border-top: 1rpx solid #eee6d9;
+}
+
+.library-action {
+  padding: 18rpx 0;
+  border-bottom: 1rpx solid #f0eae0;
+}
+
+.library-action:last-child {
+  border-bottom: none;
+}
+
+.library-action-name {
+  font-size: 27rpx;
+  font-weight: 600;
+  color: #33473d;
+}
+
+.library-action-type {
+  margin-left: 12rpx;
+  flex-shrink: 0;
+}
+
+.library-disabled-text {
+  color: #9d9f98;
+  text-decoration: line-through;
+}
+
+.library-action-btns {
+  flex-shrink: 0;
+  margin-left: 12rpx;
+}
+
+.library-action-btns button + button {
+  margin-left: 10rpx;
+}
+
+.library-preset-note {
+  flex-shrink: 0;
+  margin-left: 12rpx;
+  color: #a0a49c;
+}
+
+.library-cat-actions {
+  flex-wrap: wrap;
+  margin-top: 10rpx;
+}
+
+.library-cat-actions button {
+  margin-right: 12rpx;
+  margin-bottom: 12rpx;
+}
+
+.tag-orange {
+  background: #faeadb;
+  color: #985d3a;
+}

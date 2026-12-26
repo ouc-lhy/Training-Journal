@@ -1,0 +1,254 @@
+<view class="page plan-page">
+  <text class="eyebrow">训练计划</text>
+  <view class="page-title">把节奏，<text class="accent">写进循环。</text></view>
+  <view class="page-subtitle">三种排期，每个计划只能选一种；同一时间只启用一个计划。</view>
+
+  <block wx:if="{{hasActive}}">
+    <view class="hero plan-hero mt-28">
+      <view class="row-between">
+        <text class="hero-plan-mode">{{activePlan.modeLabel}}</text>
+        <text class="badge {{activePlan.isBeforeStart ? 'badge-orange' : 'badge-green'}}">{{activePlan.statusLabel}}</text>
+      </view>
+      <view class="hero-strong plan-hero-title">{{activePlan.modeShort}}</view>
+      <view class="hero-sub">开始于 {{activePlan.startLabel}} · {{activePlan.isBeforeStart ? '到开始日才产生训练节点和日历状态。' : '修改只从下一周期开始生效。'}}</view>
+      <view class="btn-row plan-hero-actions">
+        <button class="btn btn-light" bindtap="openEditPlan">{{activePlan.isBeforeStart ? '编辑计划' : (hasPending ? '继续编辑下一周期' : '编辑下一周期')}}</button>
+        <button class="btn plan-end-btn" bindtap="endPlan">结束计划</button>
+      </view>
+      <view class="plan-pending-hint" wx:if="{{hasPending}}">下一周期已有修改，当前周期不受影响。</view>
+    </view>
+
+    <view class="section">
+      <view class="section-head">
+        <text class="section-title">{{activePlan.isBeforeStart ? '计划安排' : '当前周期'}}</text>
+        <text class="section-caption">{{activePlan.modeLabel}}</text>
+      </view>
+      <view class="card plan-preview-card">
+        <view class="plan-preview-node" wx:for="{{currentNodes}}" wx:for-item="node" wx:key="key">
+          <view class="row-between">
+            <view class="row">
+              <text class="plan-preview-label">{{node.label}}</text>
+              <text class="tag {{node.kind === 'rest' ? 'tag-gray' : 'tag-green'}}">{{node.kindLabel}}</text>
+              <text class="tag tag-orange plan-current-tag" wx:if="{{node.isCurrent}}">当前</text>
+            </view>
+            <text class="small strong plan-preview-title">{{node.title}}</text>
+          </view>
+          <view class="plan-preview-items" wx:if="{{node.kind === 'training'}}">
+            <view class="plan-preview-item" wx:for="{{node.items}}" wx:for-item="planItem" wx:key="id">
+              <text class="small">{{planItem.actionName}}</text>
+              <text class="tiny muted"> · {{planItem.typeLabel}}</text>
+              <text class="tiny muted" wx:if="{{planItem.targetText}}"> · {{planItem.targetText}}</text>
+            </view>
+            <view class="tiny muted" wx:if="{{!node.items.length}}">这个训练日还没有配置动作。</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="section" wx:if="{{hasPending}}">
+      <view class="section-head">
+        <text class="section-title">下一周期</text>
+        <text class="tag tag-orange">待生效</text>
+      </view>
+      <view class="card plan-preview-card plan-pending-card">
+        <view class="plan-preview-node" wx:for="{{pendingNodes}}" wx:for-item="node" wx:key="key">
+          <view class="row-between">
+            <view class="row">
+              <text class="plan-preview-label">{{node.label}}</text>
+              <text class="tag {{node.kind === 'rest' ? 'tag-gray' : 'tag-green'}}">{{node.kindLabel}}</text>
+            </view>
+            <text class="small strong plan-preview-title">{{node.title}}</text>
+          </view>
+          <view class="plan-preview-items" wx:if="{{node.kind === 'training'}}">
+            <view class="plan-preview-item" wx:for="{{node.items}}" wx:for-item="planItem" wx:key="id">
+              <text class="small">{{planItem.actionName}}</text>
+              <text class="tiny muted"> · {{planItem.typeLabel}}</text>
+              <text class="tiny muted" wx:if="{{planItem.targetText}}"> · {{planItem.targetText}}</text>
+            </view>
+          </view>
+        </view>
+        <view class="small muted mt-16">这些变化会在下一自然周（模式①）或下一轮（模式②③）启用，当前周期继续按旧版执行。</view>
+      </view>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="hero plan-hero mt-28">
+      <view class="hero-kicker">还没有进行中的计划</view>
+      <view class="hero-strong plan-hero-title">先把节奏排好。</view>
+      <view class="hero-sub">选一种循环，给每天或每个节点安排训练与休息。以后还可以给大类加动作、按周期微调计划。</view>
+    </view>
+    <view class="notice mt-16" wx:if="{{hasEnded}}">{{endedText}}</view>
+
+    <view class="card plan-how mt-24">
+      <view class="plan-how-row"><text class="plan-how-num">1</text><view class="grow"><view class="strong">选模式和开始日</view><view class="small muted mt-8">自然周、带休息的自选天数、只排训练日，三选一。</view></view></view>
+      <view class="plan-how-row"><text class="plan-how-num">2</text><view class="grow"><view class="strong">把训练日填成动作</view><view class="small muted mt-8">每个训练日至少一个部位、一个动作；组次和重量目标都可以先空着。</view></view></view>
+      <view class="plan-how-row"><text class="plan-how-num">3</text><view class="grow"><view class="strong">按周期开始</view><view class="small muted mt-8">改动从下一周期生效；当前周期和已完成记录保持原样。</view></view></view>
+    </view>
+
+    <button class="btn btn-primary btn-block plan-create-btn" bindtap="openCreate">＋ 新建训练计划</button>
+  </block>
+</view>
+
+<!-- 计划编辑全屏层 -->
+<view class="plan-editor" wx:if="{{editorOpen}}">
+  <scroll-view scroll-y class="plan-editor-scroll">
+    <view class="plan-editor-inner">
+      <view class="row-between">
+        <view>
+          <text class="eyebrow">{{editorMode === 'create' ? '新建计划' : '调整计划'}}</text>
+          <view class="plan-editor-title">{{editorMode === 'create' ? (editorStep === 1 ? '先定节奏。' : '把训练日填满。') : '下一周期，这样练。'}}</view>
+        </view>
+        <view class="sheet-close" bindtap="closeEditor">×</view>
+      </view>
+
+      <block wx:if="{{editorStep === 1}}">
+        <view class="plan-mode-list mt-24">
+          <view
+            class="plan-mode-card {{selectedMode === item.key ? 'plan-mode-active' : ''}}"
+            wx:for="{{modeOptions}}"
+            wx:key="key"
+            data-mode="{{item.key}}"
+            bindtap="selectMode"
+          >
+            <view class="row-between">
+              <text class="plan-mode-title">{{item.label}}</text>
+              <text class="plan-mode-dot" wx:if="{{selectedMode === item.key}}">●</text>
+              <text class="plan-mode-empty-dot" wx:else>○</text>
+            </view>
+            <view class="small muted mt-8">{{item.step}}</view>
+            <view class="tiny muted mt-8">{{item.detail}}</view>
+          </view>
+        </view>
+
+        <view class="field mt-24">
+          <view class="field-label">开始日期</view>
+          <picker mode="date" start="{{today}}" value="{{startDate}}" bindchange="onStartDateChange">
+            <view class="picker-value"><text>{{startDate}}</text><text class="picker-arrow">选择 ›</text></view>
+          </picker>
+          <view class="field-help">开始日默认今天，不能早于今天。排期模式和开始日在创建后不可修改。</view>
+        </view>
+
+        <view class="notice mt-24">模式①按自然周走，漏练自动发生；模式②③完成才推进，只有手动跳过才记漏练。</view>
+        <button class="btn btn-primary btn-block plan-next-btn" bindtap="goScheduleStep">下一步：安排训练内容</button>
+      </block>
+
+      <block wx:else>
+        <view class="plan-editor-meta mt-24">
+          <text class="badge badge-green">{{draftModeLabel}}</text>
+          <text class="small muted">开始日 {{startDate}}</text>
+        </view>
+        <view class="notice mt-16">{{draftModeDetail}}</view>
+
+        <view class="row-between plan-cycle-length" wx:if="{{!draftIsWeekly}}">
+          <view>
+            <view class="field-label">一轮节点数（1–30）</view>
+            <view class="small muted">当前 {{draftNodes.length}} 个节点</view>
+          </view>
+          <view class="stepper">
+            <button class="stepper-btn" data-delta="-1" bindtap="changeCycleLength">−</button>
+            <text class="stepper-value">{{draftNodes.length}}</text>
+            <button class="stepper-btn" data-delta="1" bindtap="changeCycleLength">＋</button>
+          </view>
+        </view>
+
+        <view class="plan-draft-list">
+          <view class="plan-draft-node" wx:for="{{draftNodes}}" wx:for-item="node" wx:for-index="nodeIndex" wx:key="key">
+            <view class="row-between">
+              <view class="row">
+                <text class="plan-draft-node-label">{{node.label}}</text>
+                <text class="tag {{node.kind === 'rest' ? 'tag-gray' : 'tag-green'}}">{{node.kind === 'rest' ? '休息日' : '训练日'}}</text>
+              </view>
+              <view class="plan-kind-switch" wx:if="{{draftAllowsRest}}">
+                <view class="plan-kind-btn {{node.kind === 'training' ? 'plan-kind-active' : ''}}" data-index="{{nodeIndex}}" data-kind="training" bindtap="setNodeKind">训练</view>
+                <view class="plan-kind-btn {{node.kind === 'rest' ? 'plan-kind-rest-active' : ''}}" data-index="{{nodeIndex}}" data-kind="rest" bindtap="setNodeKind">休息</view>
+              </view>
+            </view>
+
+            <block wx:if="{{node.kind === 'training'}}">
+              <view class="plan-draft-empty" wx:if="{{!node.items.length}}">还没有动作。训练日至少需要一个部位和一个动作。</view>
+              <view class="plan-draft-item" wx:for="{{node.items}}" wx:for-item="planItem" wx:for-index="itemIndex" wx:key="id">
+                <view class="grow">
+                  <view class="row">
+                    <text class="strong">{{planItem.actionName}}</text>
+                    <text class="tag tag-green plan-item-type">{{planItem.typeLabel}}</text>
+                  </view>
+                  <view class="small muted mt-8">{{planItem.targetText || '未设目标'}}</view>
+                </view>
+                <view class="row plan-item-ops">
+                  <button class="btn btn-ghost btn-xs" data-node="{{nodeIndex}}" data-item="{{itemIndex}}" bindtap="openEditItem">目标</button>
+                  <button class="btn btn-danger-outline btn-xs" data-node="{{nodeIndex}}" data-item="{{itemIndex}}" bindtap="removeItem">删</button>
+                </view>
+              </view>
+              <button class="btn btn-secondary btn-sm plan-draft-add" data-node="{{nodeIndex}}" bindtap="openAddItem">＋ 添加动作</button>
+            </block>
+            <view class="small muted mt-16" wx:else>休息日自动完成日期状态，不需要打卡，不计入连续完成数。</view>
+          </view>
+        </view>
+
+        <view class="plan-editor-bottom">
+          <button class="btn btn-ghost" wx:if="{{editorMode === 'create'}}" bindtap="backToBasics">上一步</button>
+          <button class="btn btn-ghost" wx:else bindtap="closeEditor">取消</button>
+          <button class="btn btn-primary grow" bindtap="saveDraft">{{editorMode === 'create' ? '保存并启用计划' : '保存（下一周期生效）'}}</button>
+        </view>
+        <view class="small muted plan-editor-footnote">保存后模式与开始日不可修改；其他内容可以按周期调整。</view>
+      </block>
+    </view>
+  </scroll-view>
+</view>
+
+<!-- 动作 / 目标编辑 -->
+<view class="sheet-mask" wx:if="{{itemEditor.open}}" bindtap="closeItemEditor"></view>
+<view class="sheet" wx:if="{{itemEditor.open}}">
+  <view class="sheet-head">
+    <text class="sheet-title">{{itemEditor.mode === 'add' ? '添加计划动作' : '调整计划目标'}}</text>
+    <view class="sheet-close" bindtap="closeItemEditor">×</view>
+  </view>
+
+  <block wx:if="{{itemEditor.mode === 'add'}}">
+    <view class="field-label">部位 / 大类</view>
+    <picker mode="selector" range="{{itemEditor.categoryOptions}}" range-key="name" value="{{itemEditor.categoryIndex}}" bindchange="onItemCategoryChange">
+      <view class="picker-value"><text>{{itemEditor.categoryOptions[itemEditor.categoryIndex].name}}</text><text class="picker-arrow">选择 ›</text></view>
+    </picker>
+    <view class="field-label mt-24">动作</view>
+    <picker mode="selector" range="{{itemEditor.actionOptions}}" range-key="name" value="{{itemEditor.actionIndex}}" bindchange="onItemActionChange">
+      <view class="picker-value"><text>{{itemEditor.actionOptions[itemEditor.actionIndex].name}} · {{itemEditor.actionOptions[itemEditor.actionIndex].typeLabel}}</text><text class="picker-arrow">选择 ›</text></view>
+    </picker>
+  </block>
+  <block wx:else>
+    <view class="plan-picked">
+      <text class="small muted">部位 / 大类</text>
+      <view class="strong mt-8">{{itemEditor.currentCategoryName}}</view>
+    </view>
+    <view class="plan-picked mt-16">
+      <text class="small muted">动作</text>
+      <view class="strong mt-8">{{itemEditor.currentActionName}} · {{itemEditor.selectedTypeLabel}}</view>
+    </view>
+  </block>
+
+  <view class="field-label mt-24">计划目标（全部选填）</view>
+  <view class="plan-target-grid">
+    <view class="plan-target-cell">
+      <text class="field-label">目标组数</text>
+      <input class="input" type="number" value="{{itemEditor.targetSets}}" data-field="targetSets" bindinput="onTargetInput" placeholder="如 4" />
+    </view>
+    <view class="plan-target-cell" wx:if="{{itemEditor.selectedType === 'strength' || itemEditor.selectedType === 'bodyweight'}}">
+      <text class="field-label">目标次数</text>
+      <input class="input" type="number" value="{{itemEditor.targetReps}}" data-field="targetReps" bindinput="onTargetInput" placeholder="如 8" />
+    </view>
+    <view class="plan-target-cell" wx:if="{{itemEditor.selectedType === 'strength' || itemEditor.selectedType === 'bodyweight'}}">
+      <text class="field-label">{{itemEditor.selectedType === 'bodyweight' ? '目标负重（kg）' : '目标重量（kg）'}}</text>
+      <input class="input" type="digit" value="{{itemEditor.targetWeight}}" data-field="targetWeight" bindinput="onTargetInput" placeholder="选填" />
+    </view>
+    <view class="plan-target-cell" wx:if="{{itemEditor.selectedType === 'timed' || itemEditor.selectedType === 'cardio'}}">
+      <text class="field-label">目标时长（分钟）</text>
+      <input class="input" type="digit" value="{{itemEditor.targetDuration}}" data-field="targetDuration" bindinput="onTargetInput" placeholder="如 30" />
+    </view>
+  </view>
+  <view class="field-help">目标是给自己看的参考，全部选填。实际打卡仍必须录入真实动作和逐组数据；有氧只记时长。</view>
+
+  <view class="sheet-actions">
+    <button class="btn btn-ghost" bindtap="closeItemEditor">取消</button>
+    <button class="btn btn-primary" bindtap="saveItem">{{itemEditor.mode === 'add' ? '加入这个训练日' : '保存目标'}}</button>
+  </view>
+</view>

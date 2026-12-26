@@ -1,0 +1,58 @@
+{
+  "pages": [
+    "pages/home/index",
+    "pages/plan/index",
+    "pages/workout/index",
+    "pages/library/index",
+    "pages/body/index",
+    "pages/stats/index"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#f4f1ea",
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "训练手记",
+    "backgroundColor": "#f4f1ea",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#8b918a",
+    "selectedColor": "#2f6f5e",
+    "backgroundColor": "#fffdf8",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/home/index",
+        "text": "今日",
+        "iconPath": "assets/tab/home.png",
+        "selectedIconPath": "assets/tab/home-active.png"
+      },
+      {
+        "pagePath": "pages/plan/index",
+        "text": "计划",
+        "iconPath": "assets/tab/plan.png",
+        "selectedIconPath": "assets/tab/plan-active.png"
+      },
+      {
+        "pagePath": "pages/library/index",
+        "text": "训练库",
+        "iconPath": "assets/tab/library.png",
+        "selectedIconPath": "assets/tab/library-active.png"
+      },
+      {
+        "pagePath": "pages/body/index",
+        "text": "身体",
+        "iconPath": "assets/tab/body.png",
+        "selectedIconPath": "assets/tab/body-active.png"
+      },
+      {
+        "pagePath": "pages/stats/index",
+        "text": "统计",
+        "iconPath": "assets/tab/stats.png",
+        "selectedIconPath": "assets/tab/stats-active.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

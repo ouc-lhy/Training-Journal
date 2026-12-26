@@ -1,0 +1,12 @@
+{
+  "name": "fitness-plan-checkin-miniprogram",
+  "version": "1.0.0",
+  "private": true,
+  "description": "训练手记：原生微信小程序健身计划与打卡工具（本地数据）",
+  "scripts": {
+    "test": "node tests/run-all.js",
+    "test:engine": "node tests/engine.test.js",
+    "test:flow": "node tests/page-flow.test.js",
+    "test:static": "node tests/static.test.js"
+  }
+}
