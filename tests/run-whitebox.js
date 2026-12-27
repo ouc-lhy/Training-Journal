@@ -9,7 +9,8 @@ const files = [
   'tests/whitebox-engine.test.js',
   'tests/whitebox-storage-ui.test.js',
   'tests/whitebox-media.test.js',
-  'tests/whitebox-pages.test.js'
+  'tests/whitebox-pages.test.js',
+  'tests/month-simulation.test.js'
 ];
 
 for (const file of files) {
