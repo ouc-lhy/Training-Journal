@@ -1,10 +1,10 @@
 <view class="page library-page">
   <text class="eyebrow">训练库</text>
-  <view class="page-title">动作，<text class="accent">由你定义。</text></view>
-  <view class="page-subtitle">初始 8 个大类、每类 6 个预设动作。大类可以扩充、改名、停用和重新启用；自定义动作也可以。</view>
+  <view class="page-title">动作库</view>
+  <view class="page-subtitle">内置 8 个大类、每类 6 个预设动作。可以新增、改名、停用或重新启用。</view>
 
   <button class="btn btn-primary library-add-btn" bindtap="openAddCategory">＋ 新建自定义大类</button>
-  <view class="notice mt-16">停用不会删除历史。停用的大类或动作会从新建计划、计划修改新增和打卡新增选择器中隐藏；已保存的计划内容仍会显示。</view>
+  <view class="notice mt-16">停用不会删除历史。停用的大类或动作不会再出现在新建计划和打卡的选择中，已保存的计划内容仍会显示。</view>
 
   <view class="library-cat card" wx:for="{{categories}}" wx:key="id">
     <view class="library-cat-head">
@@ -38,7 +38,7 @@
       <button class="btn {{item.enabled ? 'btn-danger-outline' : 'btn-secondary'}} btn-sm" data-id="{{item.id}}" bindtap="toggleCategory">{{item.enabled ? '停用大类' : '重新启用'}}</button>
       <button class="btn btn-secondary btn-sm" wx:if="{{item.enabled}}" data-id="{{item.id}}" bindtap="openAddAction">＋ 添加动作</button>
     </view>
-    <view class="notice notice-red mt-16" wx:if="{{!item.enabled}}">此大类已停用。它的动作不会出现在新建计划或打卡选择器中，历史记录仍按原快照显示。</view>
+    <view class="notice notice-red mt-16" wx:if="{{!item.enabled}}">此类已停用。动作不会出现在新的选择中，历史记录不受影响。</view>
   </view>
 
   <!-- 新建自定义大类 -->
@@ -56,7 +56,7 @@
     <picker mode="selector" range="{{typeOptions}}" range-key="label" value="{{addCategory.typeIndex}}" bindchange="onNewCategoryTypeChange">
       <view class="picker-value"><text>{{typeOptions[addCategory.typeIndex].label}}</text><text class="picker-arrow">选择 ›</text></view>
     </picker>
-    <view class="field-help">新建自定义大类必须同时带至少 1 个动作；名称不能与内置、自定义或已停用大类重名（英文不区分大小写）。</view>
+    <view class="field-help">新建自定义大类时至少添加 1 个动作。名称不能与已有大类重名（英文不区分大小写）。</view>
     <view class="sheet-actions">
       <button class="btn btn-ghost" bindtap="closeAddCategory">取消</button>
       <button class="btn btn-primary" bindtap="saveNewCategory">创建</button>
@@ -72,7 +72,7 @@
     </view>
     <view class="field-label">新名称</view>
     <input class="input" value="{{renameCategory.name}}" maxlength="20" bindinput="onRenameCategoryInput" />
-    <view class="field-help">只影响以后显示的记录；历史训练记录、动作记录和计划节点保留完成时的旧名称。</view>
+    <view class="field-help">历史训练记录保留完成时的名称，不会随这次改名变化。</view>
     <view class="sheet-actions">
       <button class="btn btn-ghost" bindtap="closeRenameCategory">取消</button>
       <button class="btn btn-primary" bindtap="saveRenameCategory">保存</button>
@@ -93,9 +93,9 @@
       <picker mode="selector" range="{{typeOptions}}" range-key="label" value="{{actionEditor.typeIndex}}" bindchange="onActionTypeChange">
         <view class="picker-value"><text>{{typeOptions[actionEditor.typeIndex].label}}</text><text class="picker-arrow">选择 ›</text></view>
       </picker>
-      <view class="field-help">类型可以自由选择，不受大类限制。同一个大类内动作名称不能重名。动作创建后类型不可更改。</view>
+      <view class="field-help">类型不受所属大类限制，创建后不能修改。同一个大类内动作不能重名。</view>
     </block>
-    <view class="field-help" wx:else>只修改自定义动作名称，不改变所属大类和类型；历史记录仍显示旧名称。</view>
+    <view class="field-help" wx:else>只修改名称，所属大类和类型不变。历史训练记录保留完成时的名称。</view>
     <view class="sheet-actions">
       <button class="btn btn-ghost" bindtap="closeActionEditor">取消</button>
       <button class="btn btn-primary" bindtap="saveAction">保存</button>

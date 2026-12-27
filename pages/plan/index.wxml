@@ -1,7 +1,7 @@
 <view class="page plan-page">
-  <text class="eyebrow">训练计划</text>
-  <view class="page-title">把节奏，<text class="accent">写进循环。</text></view>
-  <view class="page-subtitle">三种排期，每个计划只能选一种；同一时间只启用一个计划。</view>
+  <text class="eyebrow">计划</text>
+  <view class="page-title">训练计划</view>
+  <view class="page-subtitle">同一时间只能启用一个计划。</view>
 
   <block wx:if="{{hasActive}}">
     <view class="hero plan-hero mt-28">
@@ -10,12 +10,12 @@
         <text class="badge {{activePlan.isBeforeStart ? 'badge-orange' : 'badge-green'}}">{{activePlan.statusLabel}}</text>
       </view>
       <view class="hero-strong plan-hero-title">{{activePlan.modeShort}}</view>
-      <view class="hero-sub">开始于 {{activePlan.startLabel}} · {{activePlan.isBeforeStart ? '到开始日才产生训练节点和日历状态。' : '修改只从下一周期开始生效。'}}</view>
+      <view class="hero-sub">开始于 {{activePlan.startLabel}} · {{activePlan.isBeforeStart ? '到开始日才会生成训练安排。' : '修改从下一周期开始生效。'}}</view>
       <view class="btn-row plan-hero-actions">
         <button class="btn btn-light" bindtap="openEditPlan">{{activePlan.isBeforeStart ? '编辑计划' : (hasPending ? '继续编辑下一周期' : '编辑下一周期')}}</button>
         <button class="btn plan-end-btn" bindtap="endPlan">结束计划</button>
       </view>
-      <view class="plan-pending-hint" wx:if="{{hasPending}}">下一周期已有修改，当前周期不受影响。</view>
+      <view class="plan-pending-hint" wx:if="{{hasPending}}">下一周期有尚未生效的修改。</view>
     </view>
 
     <view class="section">
@@ -39,7 +39,7 @@
               <text class="tiny muted"> · {{planItem.typeLabel}}</text>
               <text class="tiny muted" wx:if="{{planItem.targetText}}"> · {{planItem.targetText}}</text>
             </view>
-            <view class="tiny muted" wx:if="{{!node.items.length}}">这个训练日还没有配置动作。</view>
+            <view class="tiny muted" wx:if="{{!node.items.length}}">还没有添加动作。</view>
           </view>
         </view>
       </view>
@@ -67,23 +67,23 @@
             </view>
           </view>
         </view>
-        <view class="small muted mt-16">这些变化会在下一自然周（模式①）或下一轮（模式②③）启用，当前周期继续按旧版执行。</view>
+        <view class="small muted mt-16">修改会在下一自然周或下一轮开始后生效，当前周期仍按原安排执行。</view>
       </view>
     </view>
   </block>
 
   <block wx:else>
     <view class="hero plan-hero mt-28">
-      <view class="hero-kicker">还没有进行中的计划</view>
-      <view class="hero-strong plan-hero-title">先把节奏排好。</view>
-      <view class="hero-sub">选一种循环，给每天或每个节点安排训练与休息。以后还可以给大类加动作、按周期微调计划。</view>
+      <view class="hero-kicker">开始安排训练</view>
+      <view class="hero-strong plan-hero-title">还没有训练计划。</view>
+      <view class="hero-sub">选择一种排期方式，再为每个训练日添加动作。</view>
     </view>
     <view class="notice mt-16" wx:if="{{hasEnded}}">{{endedText}}</view>
 
     <view class="card plan-how mt-24">
-      <view class="plan-how-row"><text class="plan-how-num">1</text><view class="grow"><view class="strong">选模式和开始日</view><view class="small muted mt-8">自然周、带休息的自选天数、只排训练日，三选一。</view></view></view>
-      <view class="plan-how-row"><text class="plan-how-num">2</text><view class="grow"><view class="strong">把训练日填成动作</view><view class="small muted mt-8">每个训练日至少一个部位、一个动作；组次和重量目标都可以先空着。</view></view></view>
-      <view class="plan-how-row"><text class="plan-how-num">3</text><view class="grow"><view class="strong">按周期开始</view><view class="small muted mt-8">改动从下一周期生效；当前周期和已完成记录保持原样。</view></view></view>
+      <view class="plan-how-row"><text class="plan-how-num">1</text><view class="grow"><view class="strong">选择排期和开始日</view><view class="small muted mt-8">自然周循环、带休息的自选天数、只排训练日，选一种。</view></view></view>
+      <view class="plan-how-row"><text class="plan-how-num">2</text><view class="grow"><view class="strong">添加训练动作</view><view class="small muted mt-8">每个训练日至少添加一个动作，目标组数、次数、重量和时长都可以不填。</view></view></view>
+      <view class="plan-how-row"><text class="plan-how-num">3</text><view class="grow"><view class="strong">启用后继续调整</view><view class="small muted mt-8">修改从下一周期生效，当前周期和已完成记录不变。</view></view></view>
     </view>
 
     <button class="btn btn-primary btn-block plan-create-btn" bindtap="openCreate">＋ 新建训练计划</button>
@@ -96,8 +96,8 @@
     <view class="plan-editor-inner">
       <view class="row-between">
         <view>
-          <text class="eyebrow">{{editorMode === 'create' ? '新建计划' : '调整计划'}}</text>
-          <view class="plan-editor-title">{{editorMode === 'create' ? (editorStep === 1 ? '先定节奏。' : '把训练日填满。') : '下一周期，这样练。'}}</view>
+          <text class="eyebrow">{{editorMode === 'create' ? '新建计划' : '编辑计划'}}</text>
+          <view class="plan-editor-title">{{editorMode === 'create' ? (editorStep === 1 ? '选择排期' : '安排训练日') : '编辑下一周期'}}</view>
         </view>
         <view class="sheet-close" bindtap="closeEditor">×</view>
       </view>
@@ -126,10 +126,9 @@
           <picker mode="date" start="{{today}}" value="{{startDate}}" bindchange="onStartDateChange">
             <view class="picker-value"><text>{{startDate}}</text><text class="picker-arrow">选择 ›</text></view>
           </picker>
-          <view class="field-help">开始日默认今天，不能早于今天。排期模式和开始日在创建后不可修改。</view>
+          <view class="field-help">开始日不能早于今天。排期方式和开始日创建后不能修改。</view>
         </view>
 
-        <view class="notice mt-24">模式①按自然周走，漏练自动发生；模式②③完成才推进，只有手动跳过才记漏练。</view>
         <button class="btn btn-primary btn-block plan-next-btn" bindtap="goScheduleStep">下一步：安排训练内容</button>
       </block>
 
@@ -166,7 +165,7 @@
             </view>
 
             <block wx:if="{{node.kind === 'training'}}">
-              <view class="plan-draft-empty" wx:if="{{!node.items.length}}">还没有动作。训练日至少需要一个部位和一个动作。</view>
+              <view class="plan-draft-empty" wx:if="{{!node.items.length}}">还没有动作，至少添加一个。</view>
               <view class="plan-draft-item" wx:for="{{node.items}}" wx:for-item="planItem" wx:for-index="itemIndex" wx:key="id">
                 <view class="grow">
                   <view class="row">
@@ -182,7 +181,7 @@
               </view>
               <button class="btn btn-secondary btn-sm plan-draft-add" data-node="{{nodeIndex}}" bindtap="openAddItem">＋ 添加动作</button>
             </block>
-            <view class="small muted mt-16" wx:else>休息日自动完成日期状态，不需要打卡，不计入连续完成数。</view>
+            <view class="small muted mt-16" wx:else>休息日到当天自动完成，不需要打卡，不计入连续完成数。</view>
           </view>
         </view>
 
@@ -191,7 +190,7 @@
           <button class="btn btn-ghost" wx:else bindtap="closeEditor">取消</button>
           <button class="btn btn-primary grow" bindtap="saveDraft">{{editorMode === 'create' ? '保存并启用计划' : '保存（下一周期生效）'}}</button>
         </view>
-        <view class="small muted plan-editor-footnote">保存后模式与开始日不可修改；其他内容可以按周期调整。</view>
+        <view class="small muted plan-editor-footnote">排期方式和开始日创建后不能修改。</view>
       </block>
     </view>
   </scroll-view>
@@ -201,7 +200,7 @@
 <view class="sheet-mask" wx:if="{{itemEditor.open}}" bindtap="closeItemEditor"></view>
 <view class="sheet" wx:if="{{itemEditor.open}}">
   <view class="sheet-head">
-    <text class="sheet-title">{{itemEditor.mode === 'add' ? '添加计划动作' : '调整计划目标'}}</text>
+    <text class="sheet-title">{{itemEditor.mode === 'add' ? '添加动作' : '修改目标'}}</text>
     <view class="sheet-close" bindtap="closeItemEditor">×</view>
   </view>
 
@@ -226,7 +225,7 @@
     </view>
   </block>
 
-  <view class="field-label mt-24">计划目标（全部选填）</view>
+  <view class="field-label mt-24">计划目标（选填）</view>
   <view class="plan-target-grid">
     <view class="plan-target-cell">
       <text class="field-label">目标组数</text>
@@ -245,10 +244,10 @@
       <input class="input" type="digit" value="{{itemEditor.targetDuration}}" data-field="targetDuration" bindinput="onTargetInput" placeholder="如 30" />
     </view>
   </view>
-  <view class="field-help">目标是给自己看的参考，全部选填。实际打卡仍必须录入真实动作和逐组数据；有氧只记时长。</view>
+  <view class="field-help">目标仅作参考。打卡时仍需填写实际动作和每组数据；有氧只填时长。</view>
 
   <view class="sheet-actions">
     <button class="btn btn-ghost" bindtap="closeItemEditor">取消</button>
-    <button class="btn btn-primary" bindtap="saveItem">{{itemEditor.mode === 'add' ? '加入这个训练日' : '保存目标'}}</button>
+    <button class="btn btn-primary" bindtap="saveItem">{{itemEditor.mode === 'add' ? '添加' : '保存目标'}}</button>
   </view>
 </view>

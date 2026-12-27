@@ -90,16 +90,16 @@ Page({
             endedLabel: ended.endedDate ? format.shortDateCN(ended.endedDate) : '',
             startLabel: format.shortDateCN(ended.startDate)
           },
-          heroTitle: '上一段训练，已经收好。',
-          heroSub: '结束不是清空。旧计划的训练记录仍会进入“全部”统计，新的计划随时可以开始。'
+          heroTitle: '这份计划已经结束。',
+          heroSub: '训练记录会保留下来，在“全部”统计里可以查看。'
         });
       } else {
         this.setData({
           ...base,
           stateKind: 'empty',
           infoKind: 'none',
-          heroTitle: '把想练的，排进日程。',
-          heroSub: '三种循环方式，按自己的节奏来。计划、打卡、身体记录和统计，都只留在本机。'
+          heroTitle: '先建一份训练计划。',
+          heroSub: '选择一种排期方式，再为每个训练日添加动作。'
         });
       }
       return;
@@ -125,29 +125,29 @@ Page({
     let next = nextText(info.next);
 
     if (info.kind === 'not_started') {
-      heroTitle = '计划还没开始。';
-      heroSub = `开始日是 ${format.dateCN(plan.startDate)}。开始前不显示待训练节点，也不计连续完成数，先把安排看一眼。`;
+      heroTitle = '计划尚未开始。';
+      heroSub = `开始日期：${format.dateCN(plan.startDate)}。到开始日才会显示训练安排。`;
     } else if (info.kind === 'training') {
-      heroTitle = `今天练：${info.node.title}`;
-      heroSub = '按计划来，或者根据今天的状态调整实际动作。至少记录一个实际动作及所属部位，才算完成。';
+      heroTitle = `今天训练：${info.node.title}`;
+      heroSub = '可以按计划练，也可以按实际训练调整动作。至少记录一个实际动作及其部位。';
       nodeTitle = info.node.title;
       plannedItems = info.node.items;
     } else if (info.kind === 'completed') {
-      heroTitle = '今天的训练，完成了。';
-      heroSub = `${info.workout.exercises.length} 个实际动作 · ${info.workout.exercises.reduce((sum, item) => sum + item.sets.length, 0)} 组已记录。`;
+      heroTitle = '今天已训练。';
+      heroSub = `已记录 ${info.workout.exercises.length} 个动作，共 ${info.workout.exercises.reduce((sum, item) => sum + item.sets.length, 0)} 组。`;
       next = nextText(info.next);
     } else if (info.kind === 'rest') {
-      heroTitle = '今天，休息。';
-      heroSub = '休息日自动完成日期状态，不增加连续完成数。恢复好，再继续。';
+      heroTitle = '今天休息。';
+      heroSub = '休息日不需要打卡，也不计入连续完成数。';
     } else if (info.kind === 'missed') {
       heroTitle = '今天已跳过。';
-      heroSub = '当前训练节点记为漏练，连续完成数已清零。今天不能再继续完成下一节点，明天再出发。';
+      heroSub = '当前训练节点已记为漏练，连续完成数已清零。明天可以继续下一节点。';
     } else if (info.kind === 'waiting') {
-      heroTitle = '下一次，还没到时间。';
-      heroSub = `下一个节点将在 ${info.availableDate ? format.shortDateCN(info.availableDate) : '之后'} 可以处理。`;
+      heroTitle = '等待下一次训练。';
+      heroSub = `下一个训练节点最早在 ${info.availableDate ? format.shortDateCN(info.availableDate) : '之后'} 开始。`;
     } else if (info.kind === 'blocked_today') {
-      heroTitle = '今天已经练过了。';
-      heroSub = '同一自然日只能保留一条训练记录。今天先好好恢复，明天再继续当前计划。';
+      heroTitle = '今天已有训练记录。';
+      heroSub = '每天只能保存一条训练记录，明天可以继续当前计划。';
     }
 
     this.setData({
@@ -182,7 +182,7 @@ Page({
     if (!this.data.canSkip) return;
     const confirmed = await ui.confirm(
       '跳过本次训练？',
-      '跳过会把当前训练节点记为漏练，连续完成数清零；今天不能再完成或再次跳过，明天才能继续下一节点。',
+      '跳过会把当前训练节点记为漏练，并清零连续完成数。今天不能再完成或跳过，明天继续下一节点。',
       '确认跳过'
     );
     if (!confirmed) return;

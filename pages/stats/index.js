@@ -169,10 +169,10 @@ Page({
         const last = bodyPoints[bodyPoints.length - 1].value;
         const delta = last - first;
         bodyDeltaText = delta === 0
-          ? '较本期首个记录持平'
-          : `较本期首个记录 ${delta > 0 ? '+' : ''}${format.trimNumber(delta)} ${metric.unit}`;
+          ? '和本期第一条相同'
+          : `比本期第一条 ${delta > 0 ? '+' : ''}${format.trimNumber(delta)} ${metric.unit}`;
       } else {
-        bodyDeltaText = '本期只有 1 个记录';
+        bodyDeltaText = '仅 1 条记录';
       }
     }
 

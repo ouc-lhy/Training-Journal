@@ -1,6 +1,6 @@
 <view class="page stats-page">
-  <text class="eyebrow">训练统计</text>
-  <view class="page-title">每一步，<text class="accent">都有迹可循。</text></view>
+  <text class="eyebrow">统计</text>
+  <view class="page-title">训练统计</view>
 
   <view class="period-tabs mt-24">
     <view
@@ -11,7 +11,7 @@
       bindtap="setPeriod"
     >{{item.label}}</view>
   </view>
-  <view class="small muted stats-period-hint">本周：周一 00:00 至当前 · 本月：1 日 00:00 至当前 · 全部：所有历史至当前</view>
+  <view class="small muted stats-period-hint">本周从周一开始，本月从 1 日开始。</view>
 
   <view class="card stats-summary-card mt-24">
     <view class="stat-strip stats-stat-strip">
@@ -28,7 +28,7 @@
         <view class="stat-label">当前连续完成数</view>
       </view>
     </view>
-    <view class="notice notice-green mt-24">已处理训练完成率 = 完成数 ÷（完成数 + 漏练数）。待训练节点不进入分母；漏练数：{{missedCount}}。</view>
+    <view class="notice notice-green mt-24">已处理训练完成率 = 完成数 ÷（完成数 + 漏练数），待训练不计入。漏练数：{{missedCount}}。</view>
   </view>
 
   <view class="section">
@@ -71,7 +71,7 @@
     <view class="card empty-state" wx:else>
       <view class="empty-mark">○</view>
       <view>当前没有进行中的计划。</view>
-      <view>去“计划”创建一份，日历才会开始出现节奏。</view>
+      <view>去“计划”创建后，这里会显示日历。</view>
     </view>
 
     <view class="card stats-day-card" wx:if="{{hasPlan && selectedDetail}}">
@@ -92,10 +92,10 @@
         <view class="stats-day-note" wx:if="{{selectedDetail.workout.note}}">“{{selectedDetail.workout.note}}”</view>
         <view class="stats-day-planned" wx:if="{{selectedDetail.workout.planned.length}}">当时计划：{{selectedDetail.workout.plannedText}}</view>
       </block>
-      <view class="small muted mt-16" wx:elif="{{selectedDetail.status === 'missed'}}">这一天被记为漏练。漏练会清零连续完成数，但不影响历史训练数据。</view>
-      <view class="small muted mt-16" wx:elif="{{selectedDetail.status === 'pending'}}">这是当前待训练节点。完成训练后，才会变成“训练”。</view>
-      <view class="small muted mt-16" wx:elif="{{selectedDetail.isBlank}}">这个日期不在当前计划的已显示范围内。</view>
-      <view class="small muted mt-16" wx:else>这一天没有已保存的训练记录，状态为“{{selectedDetail.statusLabel}}”。</view>
+      <view class="small muted mt-16" wx:elif="{{selectedDetail.status === 'missed'}}">当天未完成，记为漏练。连续完成数会清零，历史训练不受影响。</view>
+      <view class="small muted mt-16" wx:elif="{{selectedDetail.status === 'pending'}}">当前待训练节点。完成后状态变为“训练”。</view>
+      <view class="small muted mt-16" wx:elif="{{selectedDetail.isBlank}}">这个日期不在当前计划范围内。</view>
+      <view class="small muted mt-16" wx:else>这一天没有训练记录，状态：{{selectedDetail.statusLabel}}。</view>
     </view>
   </view>
 
@@ -116,7 +116,7 @@
         </view>
       </view>
     </view>
-    <view class="card empty-state" wx:else>所选范围内还没有力量或自重动作记录。</view>
+    <view class="card empty-state" wx:else>这个时间段没有力量或自重记录。</view>
   </view>
 
   <view class="section">
@@ -135,7 +135,7 @@
         </view>
       </view>
     </view>
-    <view class="card empty-state" wx:else>所选范围内还没有计时或有氧时长记录。</view>
+    <view class="card empty-state" wx:else>这个时间段没有计时或有氧记录。</view>
   </view>
 
   <view class="section">
@@ -169,13 +169,13 @@
           </view>
         </view>
       </block>
-      <view class="empty-state" wx:else>所选周期内暂无{{selectedBodyMetricLabel}}记录。去“身体”记下今天的状态。</view>
+      <view class="empty-state" wx:else>这个时间段还没有{{selectedBodyMetricLabel}}记录。可以到“身体”页面添加。</view>
     </view>
   </view>
 
   <view class="section">
     <view class="section-head">
-      <text class="section-title">破纪录记录</text>
+      <text class="section-title">突破纪录</text>
       <text class="section-caption">手动标记</text>
     </view>
     <view class="card" wx:if="{{prEntries.length}}">
@@ -188,9 +188,9 @@
           <text class="small muted">{{item.dateLabel}}</text>
         </view>
         <view class="small muted mt-8" wx:if="{{item.note}}">{{item.note}}</view>
-        <view class="tiny muted mt-8" wx:else>手动标记为突破纪录</view>
+        <view class="tiny muted mt-8" wx:else>手动标记</view>
       </view>
     </view>
-    <view class="card empty-state" wx:else>还没有手动标记的破纪录动作。在打卡页给某个动作勾选“突破纪录”后，会出现在这里。</view>
+    <view class="card empty-state" wx:else>还没有标记过突破纪录。在打卡时打开动作的“突破纪录”开关，就会显示在这里。</view>
   </view>
 </view>

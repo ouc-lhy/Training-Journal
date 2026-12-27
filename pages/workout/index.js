@@ -139,8 +139,8 @@ Page({
         today,
         todayLabel: format.dateCN(today),
         blocked: true,
-        blockedTitle: '现在不能打卡',
-        blockedMessage: '当前没有进行中的训练计划。先在“计划”里创建或启用一份安排。'
+        blockedTitle: '不能打卡',
+        blockedMessage: '当前没有进行中的训练计划，请先到“计划”创建。'
       });
       return;
     }
@@ -188,19 +188,19 @@ Page({
     }
 
     const messages = {
-      not_started: `计划将从 ${format.shortDateCN(plan.startDate)} 开始，目前还不能打卡。`,
-      rest: '今天按计划是休息日。休息日自动完成日期状态，不需要打卡。',
-      waiting: `下一个训练节点还没有到可处理日期（${info.availableDate ? format.shortDateCN(info.availableDate) : '稍后'}）。`,
-      missed: '今天已跳过当前训练节点，不能再完成或跳过。明天再继续下一节点。',
-      blocked_today: '同一自然日只能保留一条训练记录，今天已经练过了。明天再继续。'
+      not_started: `计划从 ${format.shortDateCN(plan.startDate)} 开始，暂时还不能打卡。`,
+      rest: '今天按计划休息，不需要打卡。',
+      waiting: `下一个训练节点最早在 ${info.availableDate ? format.shortDateCN(info.availableDate) : '之后'} 开始。`,
+      missed: '今天已跳过，明天再继续下一节点。',
+      blocked_today: '今天已经记录过训练，明天再继续。'
     };
     this.setData({
       loaded: true,
       today,
       todayLabel: format.dateCN(today),
       blocked: true,
-      blockedTitle: info.kind === 'rest' ? '今天休息。' : info.kind === 'missed' ? '今天已跳过。' : '现在不能打卡',
-      blockedMessage: messages[info.kind] || '当前没有可以完成的训练节点。'
+      blockedTitle: info.kind === 'rest' ? '今天休息。' : info.kind === 'missed' ? '今天已跳过。' : '不能打卡',
+      blockedMessage: messages[info.kind] || '暂时没有可以完成的训练节点。'
     });
   },
 
@@ -241,7 +241,7 @@ Page({
     const exercise = this.data.exercises[exerciseIndex];
     if (!exercise) return;
     if (exercise.sets.length <= 1) {
-      ui.toast('每个动作至少保留 1 组；要删除动作请点右上角删除');
+      ui.toast('每个动作至少保留一组；删除动作请点右上角');
       return;
     }
     const sets = exercise.sets.slice();
@@ -252,7 +252,7 @@ Page({
   removeExercise(event) {
     const exerciseIndex = Number(event.currentTarget.dataset.ei);
     if (this.data.isEditing && this.data.exercises.length <= 1) {
-      ui.toast('至少保留 1 个实际动作；要清空请删除整次训练记录');
+      ui.toast('至少保留一个实际动作。要清空记录，请删除整条训练记录');
       return;
     }
     const exercises = this.data.exercises.slice();
@@ -279,7 +279,7 @@ Page({
     const attempt = (state) => {
       const exercise = exerciseFromAction(state, title.actionId);
       if (!exercise) {
-        ui.alert('动作不可用', '这个计划动作在训练库中找不到。请重新打开页面，或到训练库确认。');
+        ui.alert('动作不可用', '这个动作在训练库中已不存在，请重新打开页面。');
         return;
       }
       this.setData({ exercises: this.data.exercises.concat([exercise]) });
@@ -296,7 +296,7 @@ Page({
       const state = storage.loadForToday(date.todayString());
       const picker = pickerState(state);
       if (!picker.categoryOptions.length) {
-        ui.alert('暂无可选动作', '训练库没有启用的大类，或大类下没有启用动作。请到“训练库”恢复或新增动作。');
+        ui.alert('暂无可选动作', '训练库没有可用的动作。请到“训练库”启用或添加动作。');
         return;
       }
       this._pickerState = state;
@@ -474,7 +474,7 @@ Page({
   async deleteTodayRecord() {
     const confirmed = await ui.confirm(
       '删除今天的训练记录？',
-      '删除后，今天的训练日会回到“待训练”，计划节点回退，连续完成数与统计都会重算。已保存图片也会被清理，不能恢复。',
+      '删除后，今天会回到待训练状态，连续完成数和统计会重新计算。已保存的图片也会被清除，不能恢复。',
       '删除记录'
     );
     if (!confirmed) return;

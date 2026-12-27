@@ -58,7 +58,7 @@ Page({
         name: category.name,
         builtIn: category.builtIn,
         enabled: category.enabled,
-        enabledLabel: category.enabled ? '启用中' : '已停用',
+        enabledLabel: category.enabled ? '已启用' : '已停用',
         actionCount: actions.length,
         actions
       };

@@ -1,5 +1,5 @@
 <view class="page workout-page" wx:if="{{!loaded}}">
-  <view class="empty-state">正在读取今天的训练安排…</view>
+  <view class="empty-state">正在加载…</view>
 </view>
 
 <view class="page workout-page" wx:elif="{{blocked}}">
@@ -14,16 +14,16 @@
 
 <view class="page workout-page" wx:else>
   <text class="eyebrow">训练打卡</text>
-  <view class="page-title">{{isEditing ? '把今天，记完整。' : '今天，认真练一次。'}}</view>
+  <view class="page-title">{{isEditing ? '编辑今日记录' : '记录今天的训练'}}</view>
   <view class="row-between workout-meta mt-16">
     <text class="small muted">{{todayLabel}}</text>
-    <text class="tag {{isEditing ? 'tag-orange' : 'tag-green'}}">{{isEditing ? '编辑今日记录' : '新打卡'}}</text>
+    <text class="tag {{isEditing ? 'tag-orange' : 'tag-green'}}">{{isEditing ? '编辑中' : '新记录'}}</text>
   </view>
 
   <view class="section">
     <view class="section-head">
-      <text class="section-title">{{isEditing ? '完成时的计划快照' : '计划中的动作'}}</text>
-      <text class="section-caption">{{isEditing ? '不会随训练库改动' : nodeTitle}}</text>
+      <text class="section-title">{{isEditing ? '计划快照' : '计划中的动作'}}</text>
+      <text class="section-caption">{{isEditing ? '完成时保存' : nodeTitle}}</text>
     </view>
     <view class="card">
       <view class="planned-item" wx:for="{{plannedItems}}" wx:for-item="planItem" wx:key="id">
@@ -34,9 +34,9 @@
           </view>
           <view class="small muted mt-8">{{planItem.categoryName}}<text wx:if="{{planItem.targetText}}"> · {{planItem.targetText}}</text><text wx:else> · 未设目标</text></view>
         </view>
-        <button class="btn btn-secondary btn-xs planned-add-btn" data-index="{{index}}" bindtap="addFromPlan">加入实际</button>
+        <button class="btn btn-secondary btn-xs planned-add-btn" data-index="{{index}}" bindtap="addFromPlan">添加</button>
       </view>
-      <view class="small muted mt-16" wx:if="{{!plannedItems.length}}">这份记录没有计划快照。</view>
+      <view class="small muted mt-16" wx:if="{{!plannedItems.length}}">没有计划记录。</view>
     </view>
   </view>
 
@@ -48,9 +48,9 @@
 
     <view class="card empty-state" wx:if="{{!exercises.length}}">
       <view class="empty-mark">＋</view>
-      <view>至少添加 1 个实际动作及其所属部位，</view>
-      <view>并录入至少 1 组有效数据，才能完成训练。</view>
-      <view class="small muted mt-16">实际训练不要求和计划一致，也可以从计划动作里一键带入。</view>
+      <view>至少添加一个实际动作，</view>
+      <view>并填写一组有效数据。</view>
+      <view class="small muted mt-16">可以按实际训练调整动作，也可以从计划中带入。</view>
     </view>
 
     <view class="workout-exercise card" wx:for="{{exercises}}" wx:for-item="ex" wx:for-index="ei" wx:key="id">
@@ -98,7 +98,7 @@
           bindinput="onPrNoteInput"
         />
       </view>
-      <view class="tiny muted mt-8">手动标记；系统不会和历史比较。配速等文字可写进说明里。</view>
+      <view class="tiny muted mt-8">手动标记，不会自动比较历史记录。</view>
     </view>
 
     <button class="btn btn-secondary btn-block workout-add-exercise" bindtap="openActionPicker">＋ 添加其他动作</button>
@@ -110,8 +110,8 @@
       <text class="section-caption">{{images.length}} / 9 张</text>
     </view>
     <view class="card">
-      <view class="field-label">训练感受（选填，最多 500 字）</view>
-      <textarea class="textarea" value="{{note}}" maxlength="500" placeholder="今天的状态、感受，或想留给以后看的备注…" bindinput="onNoteInput"></textarea>
+      <view class="field-label">训练备注（选填，最多 500 字）</view>
+      <textarea class="textarea" value="{{note}}" maxlength="500" placeholder="记录今天的感受或备注" bindinput="onNoteInput"></textarea>
 
       <view class="field-label mt-24">训练图片（选填）</view>
       <view class="workout-image-grid">
@@ -124,11 +124,11 @@
           <text class="tiny">添加图片</text>
         </view>
       </view>
-      <view class="field-help">仅支持 JPG / PNG，原图单张不超过 5 MB；保存前压缩到长边不超过 1280 像素。图片只保存在本机，过日锁定后不能单独删除。</view>
+      <view class="field-help">支持 JPG / PNG，原图单张不超过 5 MB，保存前压缩到长边不超过 1280 像素。图片只保存在本机，次日不能单独删除。</view>
     </view>
   </view>
 
-  <view class="notice notice-green mt-24">本次训练必须至少录入 1 个实际动作及其所属部位，并填好每组数据；文字和图片不能代替动作。当天可修改或删除，次日只读。</view>
+  <view class="notice notice-green mt-24">至少填写一个实际动作和一组有效数据。当天可修改或删除，第二天只能查看。</view>
 
   <view class="workout-footer">
     <button class="btn btn-primary btn-block" bindtap="saveWorkout" disabled="{{saving}}">{{saving ? '正在保存…' : (isEditing ? '保存修改' : '完成训练')}}</button>
@@ -138,7 +138,7 @@
   <view class="sheet-mask" wx:if="{{actionPicker.open}}" bindtap="closeActionPicker"></view>
   <view class="sheet" wx:if="{{actionPicker.open}}">
     <view class="sheet-head">
-      <text class="sheet-title">添加实际动作</text>
+      <text class="sheet-title">添加动作</text>
       <view class="sheet-close" bindtap="closeActionPicker">×</view>
     </view>
     <view class="field-label">部位 / 大类</view>
@@ -149,7 +149,7 @@
     <picker mode="selector" range="{{actionPicker.actionOptions}}" range-key="name" value="{{actionPicker.actionIndex}}" bindchange="onPickerActionChange">
       <view class="picker-value"><text>{{actionPicker.actionOptions[actionPicker.actionIndex].name}} · {{actionPicker.actionOptions[actionPicker.actionIndex].typeLabel}}</text><text class="picker-arrow">选择 ›</text></view>
     </picker>
-    <view class="field-help">所属部位由动作库决定，打卡时不能另改；这里只显示已启用的大类和动作。</view>
+    <view class="field-help">所属大类由动作库决定，打卡时不能修改。这里只显示已启用的大类和动作。</view>
     <view class="sheet-actions">
       <button class="btn btn-ghost" bindtap="closeActionPicker">取消</button>
       <button class="btn btn-primary" bindtap="addFromPicker">添加动作</button>

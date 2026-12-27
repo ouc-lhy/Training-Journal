@@ -382,7 +382,7 @@ Page({
       name: category.name
     }));
     if (!categories.length) {
-      ui.alert('训练库暂不可用', '当前没有可用的大类或动作。请到“训练库”重新启用内置大类，或新增自定义动作。');
+      ui.alert('没有可用的动作', '请到“训练库”启用大类，或添加自定义动作。');
       return;
     }
     this._itemEditorState = state;
@@ -595,7 +595,7 @@ Page({
     if (!this.data.hasActive || !this.data.activePlan) return;
     const confirmed = await ui.confirm(
       '结束当前计划？',
-      '结束后计划只读，不能重新打开；未完成的节点不会记为漏练，但也不会再继续。历史训练记录仍进入“全部”统计。',
+      '结束后计划不能重新打开；未完成的训练不会记为漏练。历史训练记录仍会保留。',
       '结束计划'
     );
     if (!confirmed) return;
