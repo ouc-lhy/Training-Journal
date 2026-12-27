@@ -6,7 +6,14 @@ const files = [
   'tests/engine.test.js',
   'tests/validation.test.js',
   'tests/static.test.js',
-  'tests/page-flow.test.js'
+  'tests/page-flow.test.js',
+  'tests/regression.test.js',
+  'tests/page-regression.test.js',
+  'tests/whitebox-core.test.js',
+  'tests/whitebox-engine.test.js',
+  'tests/whitebox-storage-ui.test.js',
+  'tests/whitebox-media.test.js',
+  'tests/whitebox-pages.test.js'
 ];
 
 for (const file of files) {

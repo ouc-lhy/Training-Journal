@@ -1,0 +1,14 @@
+{
+  "all": true,
+  "include": [
+    "utils/**/*.js",
+    "pages/**/index.js"
+  ],
+  "reporter": [
+    "text",
+    "json",
+    "json-summary"
+  ],
+  "reports-dir": "coverage",
+  "clean": true
+}

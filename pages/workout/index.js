@@ -209,10 +209,12 @@ Page({
   },
 
   onNoteInput(event) {
+    if (this.data.saving) return;
     this.setData({ note: event.detail.value });
   },
 
   onSetInput(event) {
+    if (this.data.saving) return;
     const dataset = event.currentTarget.dataset;
     const exerciseIndex = Number(dataset.ei);
     const setIndex = Number(dataset.si);
@@ -223,6 +225,7 @@ Page({
   },
 
   addSet(event) {
+    if (this.data.saving) return;
     const exerciseIndex = Number(event.currentTarget.dataset.ei);
     const exercise = this.data.exercises[exerciseIndex];
     if (!exercise) return;
@@ -236,6 +239,7 @@ Page({
   },
 
   removeSet(event) {
+    if (this.data.saving) return;
     const exerciseIndex = Number(event.currentTarget.dataset.ei);
     const setIndex = Number(event.currentTarget.dataset.si);
     const exercise = this.data.exercises[exerciseIndex];
@@ -250,6 +254,7 @@ Page({
   },
 
   removeExercise(event) {
+    if (this.data.saving) return;
     const exerciseIndex = Number(event.currentTarget.dataset.ei);
     if (this.data.isEditing && this.data.exercises.length <= 1) {
       ui.toast('至少保留一个实际动作。要清空记录，请删除整条训练记录');
@@ -263,16 +268,19 @@ Page({
   },
 
   onPrChange(event) {
+    if (this.data.saving) return;
     const exerciseIndex = Number(event.currentTarget.dataset.ei);
     this.setData({ [`exercises[${exerciseIndex}].pr`]: Boolean(event.detail.value) });
   },
 
   onPrNoteInput(event) {
+    if (this.data.saving) return;
     const exerciseIndex = Number(event.currentTarget.dataset.ei);
     this.setData({ [`exercises[${exerciseIndex}].prNote`]: event.detail.value });
   },
 
   addFromPlan(event) {
+    if (this.data.saving) return;
     const index = Number(event.currentTarget.dataset.index);
     const title = this.data.plannedItems[index];
     if (!title) return;
@@ -292,6 +300,7 @@ Page({
   },
 
   openActionPicker() {
+    if (this.data.saving) return;
     try {
       const state = storage.loadForToday(date.todayString());
       const picker = pickerState(state);
@@ -313,6 +322,7 @@ Page({
   },
 
   onPickerCategoryChange(event) {
+    if (this.data.saving) return;
     const categoryIndex = Number(event.detail.value);
     const picker = this.data.actionPicker;
     const category = picker.categoryOptions[categoryIndex];
@@ -332,10 +342,12 @@ Page({
   },
 
   onPickerActionChange(event) {
+    if (this.data.saving) return;
     this.setData({ 'actionPicker.actionIndex': Number(event.detail.value) });
   },
 
   addFromPicker() {
+    if (this.data.saving) return;
     try {
       const today = date.todayString();
       const state = storage.loadForToday(today);
@@ -357,6 +369,7 @@ Page({
   },
 
   chooseImages() {
+    if (this.data.saving) return;
     const remaining = LIMITS.maxImages - this.data.images.length;
     if (remaining <= 0) {
       ui.toast(`最多保存 ${LIMITS.maxImages} 张图片`);
@@ -391,14 +404,17 @@ Page({
   },
 
   removeImage(event) {
+    if (this.data.saving) return;
     const index = Number(event.currentTarget.dataset.index);
     const images = this.data.images.slice();
     images.splice(index, 1);
     this.setData({ images });
   },
 
-  makePayload(finalImages) {
-    const exercises = this.data.exercises.map((exercise) => {
+  makePayload(finalImages, exercisesSource, noteSource) {
+    const sourceExercises = exercisesSource || this.data.exercises;
+    const sourceNote = noteSource === undefined ? this.data.note : noteSource;
+    const exercises = sourceExercises.map((exercise) => {
       const sets = exercise.sets.map((set) => {
         if (exercise.type === 'strength') {
           return { weightKg: Number(set.weightKg), reps: Number(set.reps) };
@@ -423,21 +439,37 @@ Page({
     });
     return {
       exercises,
-      note: String(this.data.note || ''),
+      note: String(sourceNote || ''),
       images: finalImages
     };
   },
 
   async saveWorkout() {
     if (this.data.saving) return;
+    const saveDate = this.data.today;
+    if (saveDate !== date.todayString()) {
+      this.loadPage();
+      ui.toast('日期已更新，请重新填写');
+      return;
+    }
+    const imagesSnapshot = this.data.images.map((image) => ({ ...image }));
+    const exercisesSnapshot = engine.clone(this.data.exercises);
+    const noteSnapshot = this.data.note;
     this.setData({ saving: true });
     let persisted = [];
     let committed = false;
     try {
-      const newFiles = this.data.images.filter((image) => image.isNew).map((image) => image.path);
+      const newFiles = imagesSnapshot.filter((image) => image.isNew).map((image) => image.path);
       persisted = await media.persistSelectedImages(newFiles);
+      if (saveDate !== date.todayString()) {
+        media.removePersistedFiles(persisted);
+        persisted = [];
+        this.loadPage();
+        ui.toast('日期已更新，请重新填写');
+        return;
+      }
       let newIndex = 0;
-      const finalImages = this.data.images.map((image) => {
+      const finalImages = imagesSnapshot.map((image) => {
         if (image.isNew) {
           const finalPath = persisted[newIndex];
           newIndex += 1;
@@ -445,15 +477,15 @@ Page({
         }
         return image.path;
       });
-      const payload = this.makePayload(finalImages);
-      const today = date.todayString();
-      const state = storage.loadForToday(today);
+      if (newIndex !== persisted.length) throw new Error('图片保存结果不一致，请重试');
+      const payload = this.makePayload(finalImages, exercisesSnapshot, noteSnapshot);
+      const state = storage.loadForToday(saveDate);
       const plan = engine.getActivePlan(state);
       if (!plan) throw new Error('当前没有进行中的计划');
       if (this.data.isEditing) {
-        engine.updateTodayWorkout(state, plan.id, today, payload);
+        engine.updateTodayWorkout(state, plan.id, saveDate, payload);
       } else {
-        engine.completeTraining(state, plan.id, today, payload);
+        engine.completeTraining(state, plan.id, saveDate, payload);
       }
       storage.saveState(state);
       committed = true;

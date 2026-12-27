@@ -241,25 +241,30 @@ function advanceCyclePointer(plan, processedDate) {
   plan.availableDate = date.addDays(processedDate, 1);
 }
 
-function normalizeWorkoutPayload(state, payload) {
+function normalizeWorkoutPayload(state, payload, existingExercises) {
   const metaError = validation.validateWorkoutMeta(payload);
   if (metaError) throw new Error(metaError);
+  const previousExercises = Array.isArray(existingExercises) ? existingExercises : [];
   const exercises = payload.exercises.map((rawExercise, index) => {
     const action = getAction(state, rawExercise.actionId);
     if (!action) throw new Error(`第 ${index + 1} 个实际动作在训练库中不存在`);
     const category = getCategory(state, action.categoryId);
     if (!category) throw new Error(`动作「${action.name}」的所属部位不存在`);
-    const setsError = validation.validateSets(action.type, rawExercise.sets);
+    const previous = previousExercises.find(
+      (exercise) => exercise && rawExercise.id && exercise.id === rawExercise.id && exercise.actionId === action.id
+    );
+    const type = previous ? previous.type : action.type;
+    const setsError = validation.validateSets(type, rawExercise.sets);
     if (setsError) throw new Error(`动作「${action.name}」：${setsError}`);
-    const sets = rawExercise.sets.map((set) => normalizeSet(action.type, set));
+    const sets = rawExercise.sets.map((set) => normalizeSet(type, set));
     const pr = Boolean(rawExercise.pr);
     return {
       id: rawExercise.id || uid('ex'),
       actionId: action.id,
-      actionName: action.name,
-      categoryId: category.id,
-      categoryName: category.name,
-      type: action.type,
+      actionName: previous ? previous.actionName : action.name,
+      categoryId: previous ? previous.categoryId : category.id,
+      categoryName: previous ? previous.categoryName : category.name,
+      type,
       sets,
       pr,
       prNote: pr ? validation.cleanText(rawExercise.prNote) : ''
@@ -349,7 +354,6 @@ function completeTraining(state, planId, today, payload) {
   if (state.workouts.some((workout) => workout.date === today)) {
     throw new Error('今天已有训练记录，不能重复完成');
   }
-
   let node;
   if (plan.mode === 'weekly') {
     node = plan.currentVersion.days[date.dayOfWeek(today)];
@@ -358,6 +362,9 @@ function completeTraining(state, planId, today, payload) {
     if (plan.availableDate > today) throw new Error('下一个训练日尚未开始，请明天再继续');
     node = plan.currentVersion.nodes[plan.nodeIndex];
     if (!node || node.kind !== 'training') throw new Error('当前不是训练节点');
+  }
+  if (state.missedEvents.some((event) => event.date === today)) {
+    throw new Error('今天已跳过训练，不能再完成');
   }
 
   const clean = normalizeWorkoutPayload(state, payload);
@@ -392,7 +399,7 @@ function updateTodayWorkout(state, planId, today, payload) {
   if (!plan || plan.status !== 'active') throw new Error('当前没有进行中的计划');
   const workout = findWorkoutForDate(state, plan.id, today);
   if (!workout) throw new Error('今天还没有训练记录');
-  const clean = normalizeWorkoutPayload(state, payload);
+  const clean = normalizeWorkoutPayload(state, payload, workout.exercises);
   workout.exercises = clean.exercises;
   workout.note = clean.note;
   workout.images = clean.images;
@@ -408,11 +415,12 @@ function deleteTodayWorkout(state, planId, today) {
   const removed = state.workouts.splice(index, 1)[0];
   if (plan.mode !== 'weekly' && removed.planUndo) {
     const undo = removed.planUndo;
+    const pendingAfterCompletion = plan.pendingVersion ? clone(plan.pendingVersion) : null;
     plan.cycleIndex = undo.cycleIndex;
     plan.nodeIndex = undo.nodeIndex;
     plan.availableDate = undo.availableDate;
     plan.currentVersion = clone(undo.currentVersion);
-    plan.pendingVersion = clone(undo.pendingVersion);
+    plan.pendingVersion = pendingAfterCompletion || clone(undo.pendingVersion);
   }
   return removed;
 }
@@ -429,7 +437,7 @@ function skipCurrentTraining(state, planId, today) {
   if (plan.availableDate > today) throw new Error('今天已经处理过当前训练节点，请明天再继续');
   const node = plan.currentVersion.nodes[plan.nodeIndex];
   if (!node || node.kind !== 'training') throw new Error('当前不是训练节点，不能跳过');
-  if (state.missedEvents.some((event) => event.planId === plan.id && event.date === today)) {
+  if (state.missedEvents.some((event) => event.date === today)) {
     throw new Error('今天已经记过漏练，不能再跳过');
   }
   const event = {

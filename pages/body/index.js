@@ -36,7 +36,7 @@ Page({
     this.refresh();
   },
 
-  refresh() {
+  refresh(options) {
     const today = date.todayString();
     let state;
     try {
@@ -45,15 +45,24 @@ Page({
       ui.alertError(error);
       return;
     }
+    const keepDraft = Boolean(options && options.keepDraft);
+    const draftValues = {};
+    if (keepDraft) {
+      this.data.fields.forEach((field) => {
+        draftValues[field.key] = field.value;
+      });
+    }
     const record = body.getTodayBodyRecord(state, today);
     const fields = body.getBodyFields(state).map((field) => ({
       key: field.key,
       label: field.label,
       unit: field.unit,
       custom: Boolean(field.custom),
-      value: record && record.values && typeof record.values[field.key] === 'number'
-        ? String(record.values[field.key])
-        : ''
+      value: keepDraft && Object.prototype.hasOwnProperty.call(draftValues, field.key)
+        ? draftValues[field.key]
+        : (record && record.values && typeof record.values[field.key] === 'number'
+          ? String(record.values[field.key])
+          : '')
     }));
     const fieldsForSummary = body.getBodyFields(state);
     const history = body.getHistory(state).map((item) => ({
@@ -80,6 +89,12 @@ Page({
   async saveTodayRecord() {
     let values;
     try {
+      const today = date.todayString();
+      if (this.data.today && today !== this.data.today) {
+        this.refresh();
+        ui.toast('日期已更新，请重新填写');
+        return;
+      }
       values = {};
       this.data.fields.forEach((field) => {
         const raw = String(field.value || '').trim();
@@ -88,7 +103,6 @@ Page({
         if (!Number.isFinite(number)) throw new Error(`${field.label}请输入数字`);
         values[field.key] = number;
       });
-      const today = date.todayString();
       const state = storage.loadForToday(today);
       body.upsertTodayBodyRecord(state, today, values);
       storage.saveState(state);
@@ -138,6 +152,7 @@ Page({
       const today = date.todayString();
       const state = storage.loadForToday(today);
       const editor = this.data.metricEditor;
+      const sameDay = this.data.today === today;
       if (editor.mode === 'add') {
         body.addCustomMetric(state, editor.name);
       } else {
@@ -146,7 +161,7 @@ Page({
       storage.saveState(state);
       ui.toast(editor.mode === 'add' ? '已新增围度' : '围度名称已更新');
       this.closeMetricEditor();
-      this.refresh();
+      this.refresh({ keepDraft: sameDay });
     } catch (error) {
       ui.alertError(error);
     }

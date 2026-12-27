@@ -7,6 +7,11 @@
     "test": "node tests/run-all.js",
     "test:engine": "node tests/engine.test.js",
     "test:flow": "node tests/page-flow.test.js",
-    "test:static": "node tests/static.test.js"
+    "test:static": "node tests/static.test.js",
+    "test:whitebox": "node tests/run-whitebox.js",
+    "test:coverage": "c8 node tests/run-all.js"
+  },
+  "devDependencies": {
+    "c8": "^12.0.0"
   }
 }

@@ -207,7 +207,7 @@ function validateBodyValues(values, customMetrics) {
 }
 
 function isValidExerciseType(type) {
-  return Boolean(EXERCISE_TYPES[type]);
+  return Object.prototype.hasOwnProperty.call(EXERCISE_TYPES, type);
 }
 
 module.exports = {

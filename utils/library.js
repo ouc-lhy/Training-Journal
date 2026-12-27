@@ -1,5 +1,5 @@
 const validation = require('./validation');
-const { EXERCISE_TYPES, LIMITS } = require('./constants');
+const { LIMITS } = require('./constants');
 
 function uid(prefix) {
   return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
@@ -37,7 +37,7 @@ function validateActionName(state, categoryId, name, excludeId) {
 }
 
 function validateActionType(type) {
-  return EXERCISE_TYPES[type] ? null : '请选择有效的动作类型';
+  return validation.isValidExerciseType(type) ? null : '请选择有效的动作类型';
 }
 
 function addCategoryWithAction(state, input) {

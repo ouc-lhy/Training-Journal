@@ -89,6 +89,9 @@
           <view class="small muted mt-8">{{item.setsText}}</view>
           <view class="tiny warm mt-8" wx:if="{{item.pr}}">突破纪录<text wx:if="{{item.prNote}}"> · {{item.prNote}}</text></view>
         </view>
+        <view class="stats-day-images" wx:if="{{selectedDetail.workout.images.length}}">
+          <image class="stats-day-image" wx:for="{{selectedDetail.workout.images}}" wx:for-item="imagePath" wx:key="*this" src="{{imagePath}}" mode="aspectFill" />
+        </view>
         <view class="stats-day-note" wx:if="{{selectedDetail.workout.note}}">“{{selectedDetail.workout.note}}”</view>
         <view class="stats-day-planned" wx:if="{{selectedDetail.workout.planned.length}}">当时计划：{{selectedDetail.workout.plannedText}}</view>
       </block>

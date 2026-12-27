@@ -76,27 +76,32 @@ tests/          纯逻辑、静态与模拟页面流程测试
 
 ## 测试
 
-需要 Node.js（使用系统 `node` 即可，无第三方依赖）：
+需要 Node.js（使用系统 `node` 即可；运行测试无需第三方依赖）：
 
 ```powershell
 node tests/run-all.js
+node tests/run-whitebox.js
 ```
 
-或分别运行：
+覆盖率统计需要开发依赖 `c8`：
 
 ```powershell
-node tests/engine.test.js
-node tests/validation.test.js
-node tests/static.test.js
-node tests/page-flow.test.js
+pnpm install
+pnpm test:coverage
 ```
 
 - `engine.test.js`：三种排期、休息推进、漏练/跳过、版本生效、删除回退、今日快照、统计口径、日历状态。
 - `validation.test.js`：四类动作字段、计划目标、自定义名称去重、自定义围度、身体记录。
-- `static.test.js`：页面文件齐全、JSON 可解析、WXML 标签配对、事件处理函数存在、预设动作清单完整。
+- `static.test.js`：页面文件齐全、JSON 可解析、WXML 标签配对、事件处理函数存在、预设动作清单完整、统计详情能渲染训练图片。
 - `page-flow.test.js`：用模拟的 `wx` / `Page` 运行时走通创建计划、编辑、打卡、删除、身体记录、训练库管理、统计读取等页面处理函数。
+- `regression.test.js` / `page-regression.test.js`：审查发现的快照、回退、并发保存、跨日与草稿丢失问题回归。
+- `whitebox-core.test.js`：日期、格式化、校验、训练库、身体记录的分支与边界。
+- `whitebox-engine.test.js`：排期状态机、异常路径、连续数、日历与统计分支。
+- `whitebox-media.test.js`：图片校验、压缩、复制、失败清理与目录处理。
+- `whitebox-storage-ui.test.js`：存储恢复、提示与确认框分支。
+- `whitebox-pages.test.js`：各页面状态、编辑流程、Canvas 绘制与读取异常分支。
 
-自动化测试不能替代真机体验版验收；当前已完成开发者工具模拟器走查，共 33 项自动化测试通过。
+当前共 89 项自动化测试通过。最终覆盖率为行/语句 98.56%、分支 89.13%、函数 97.67%。详细发现、修复和未覆盖项见 [代码审查与白盒测试报告](docs/代码审查与白盒测试报告.md)。自动化测试不能替代真机体验版验收。
 
 ## 实现说明
 

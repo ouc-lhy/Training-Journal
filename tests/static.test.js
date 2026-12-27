@@ -139,4 +139,10 @@ test('required initial action catalog has six actions per built-in category', ()
   assert.equal(state.actions.length, 48);
 });
 
+test('statistics detail renders saved workout images', () => {
+  const wxml = read('pages/stats/index.wxml');
+  assert.match(wxml, /selectedDetail\.workout\.images/);
+  assert.match(wxml, /<image[^>]*src="\{\{imagePath\}\}"/);
+});
+
 console.log(`\n${passed} static tests passed.`);
