@@ -145,4 +145,11 @@ test('statistics detail renders saved workout images', () => {
   assert.match(wxml, /<image[^>]*src="\{\{imagePath\}\}"/);
 });
 
+test('packOptions ignores tests, reports and local coverage tooling', () => {
+  const config = JSON.parse(read('project.config.json'));
+  const ignored = new Set((config.packOptions.ignore || []).map((item) => item.value));
+  ['tests', 'docs', 'coverage', 'node_modules', 'package.json', 'pnpm-lock.yaml', '.c8rc.json']
+    .forEach((name) => assert.equal(ignored.has(name), true, name));
+});
+
 console.log(`\n${passed} static tests passed.`);

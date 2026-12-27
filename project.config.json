@@ -25,6 +25,26 @@
       {
         "value": "package.json",
         "type": "file"
+      },
+      {
+        "value": "coverage",
+        "type": "folder"
+      },
+      {
+        "value": "node_modules",
+        "type": "folder"
+      },
+      {
+        "value": "pnpm-lock.yaml",
+        "type": "file"
+      },
+      {
+        "value": ".c8rc.json",
+        "type": "file"
+      },
+      {
+        "value": ".gitignore",
+        "type": "file"
       }
     ],
     "include": []
