@@ -31,6 +31,10 @@
         "type": "folder"
       },
       {
+        "value": "projects",
+        "type": "folder"
+      },
+      {
         "value": "node_modules",
         "type": "folder"
       },
